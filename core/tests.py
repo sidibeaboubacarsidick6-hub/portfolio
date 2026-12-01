@@ -9,7 +9,7 @@ TEST_STORAGES = {
 }
 
 
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, NOTIFY_ASYNC=False)
 class SmokeTests(TestCase):
     def setUp(self):
         self.project = Project.objects.create(
@@ -40,7 +40,7 @@ class SmokeTests(TestCase):
 from django.core import mail
 
 
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, NOTIFY_ASYNC=False)
 class ContactTests(TestCase):
     def envoyer(self, **extra):
         data = {"name": "Awa", "email": "awa@example.com", "message": "Bonjour"}
@@ -79,7 +79,7 @@ class StorageTests(TestCase):
 from django.contrib.auth import get_user_model
 
 
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, NOTIFY_ASYNC=False)
 class AdminDashboardTests(TestCase):
     def test_tableau_de_bord(self):
         admin_user = get_user_model().objects.create_superuser("admin", "a@example.com", "mdp-de-test-12345")
@@ -91,7 +91,7 @@ class AdminDashboardTests(TestCase):
         self.assertEqual(r.context["dashboard"]["unread"], 1)
 
 
-@override_settings(STORAGES=TEST_STORAGES)
+@override_settings(STORAGES=TEST_STORAGES, NOTIFY_ASYNC=False)
 class PublicationTests(TestCase):
     def setUp(self):
         self.brouillon = Project.objects.create(
@@ -118,3 +118,16 @@ class HealthTests(TestCase):
             r = self.client.get("/healthz/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(r.content, b"ok")
+
+
+from unittest import mock
+
+from .notifications import notify_new_message
+
+
+@override_settings(NOTIFY_ASYNC=False)
+class EchecEmailTests(TestCase):
+    def test_un_echec_denvoi_ne_leve_aucune_exception(self):
+        m = ContactMessage.objects.create(name="Awa", email="awa@example.com", message="Bonjour")
+        with mock.patch("core.notifications.EmailMessage.send", side_effect=OSError("Network is unreachable")):
+            notify_new_message(m, "moi@example.com")  # ne doit pas lever

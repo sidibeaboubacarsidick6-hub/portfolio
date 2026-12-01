@@ -198,3 +198,8 @@ if not DEBUG:
     SECURE_HSTS_PRELOAD = False
     # Render redirige deja HTTP vers HTTPS ; a activer par variable d'environnement.
     SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False") == "True"
+
+
+# --- Envoi d'e-mails : delai court et envoi en arriere-plan ---
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
+NOTIFY_ASYNC = os.getenv("NOTIFY_ASYNC", "True") == "True"

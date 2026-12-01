@@ -110,3 +110,11 @@ class PublicationTests(TestCase):
         )
         self.client.force_login(staff)
         self.assertEqual(self.client.get(self.url).status_code, 200)
+
+
+class HealthTests(TestCase):
+    def test_healthz_sans_requete_sql(self):
+        with self.assertNumQueries(0):
+            r = self.client.get("/healthz/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.content, b"ok")

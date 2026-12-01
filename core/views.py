@@ -1,3 +1,4 @@
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from .models import Project, SiteContent, Skill, Service
@@ -68,3 +69,8 @@ def project_detail(request, slug):
     queryset = Project.objects.all() if request.user.is_staff else Project.objects.filter(is_featured=True)
     project = get_object_or_404(queryset, slug=slug)
     return render(request, "core/project_detail.html", {"project": project})
+
+
+def healthz(request):
+    """Test de sante pour Render : ne touche jamais a la base de donnees."""
+    return HttpResponse("ok", content_type="text/plain")

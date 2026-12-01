@@ -12,7 +12,10 @@ class Project(models.Model):
     demo_url = models.URLField(blank=True, help_text="Lien vers la demo en ligne")
     github_url = models.URLField(blank=True, help_text="Lien vers le depot (laisser vide si prive)")
     cover_image = models.ImageField(upload_to="projects/", blank=True, null=True)
-    is_featured = models.BooleanField(default=True)
+    is_featured = models.BooleanField(
+        "Publié", default=True,
+        help_text="Décoché : le projet est masqué du site (accueil et page détail). Seul toi le vois, connecté à l'admin.",
+    )
     order = models.PositiveIntegerField(default=0, help_text="Ordre d'affichage (croissant)")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -24,6 +27,10 @@ class Project(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def stack_list(self):
+        return [s.strip() for s in self.stack.split(",") if s.strip()]
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -68,6 +75,11 @@ class SiteContent(models.Model):
         max_length=255,
         default="Python & Django,API REST,Bases de données,Déploiement web",
         help_text="Tags séparés par des virgules",
+    )
+
+    hero_photo = models.ImageField(
+        upload_to="site/", blank=True, null=True,
+        help_text="Photo affichée dans le hero (carrée, 1000x1000 px conseillé).",
     )
 
     # À propos
